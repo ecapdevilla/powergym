@@ -6,7 +6,8 @@
 - Repo Git local inicializado en `main`; prototipo original en `legacy/` (ignorado por Git; copia de seguridad en temp local).
 - Esquema `powergym` definido en `web/supabase/migrations/0001_powergym_schema.sql` y probado en PostgreSQL 17 local con `rls_isolation.sql`.
 - Implementado en F1: login/logout con Supabase Auth, rechazo de perfiles inexistentes/inactivos, shell con navegación, Dashboard, CRUD de Miembros, Planes y Coaches (RLS y validación), modal accesible reutilizable, CSP con nonce y cabeceras estrictas.
-- Pendiente de acción manual: aplicar la migración `0001` en el proyecto Supabase compartido y exponer `powergym` en PostgREST (Dashboard → API Settings); crear al menos un usuario de prueba y su perfil en `powergym.perfiles`.
+- **Supabase producción (aplicado el 2026-12-18):** migración `0001` ejecutada en SQL Editor del proyecto compartido `uprtvsmxtrdjnwimiux` (`Success. No rows returned`); esquema `powergym` expuesto en PostgREST (`alter role authenticator set pgrst.db_schemas = 'public, storage, graphql_public, manillas, reservas, barberia, powergym'` + `notify pgrst, 'reload config'` y `'reload schema'`); verificado `powergym` responde 200 con 19 paths (13 tablas + RPCs).
+- **Perfil y datos demo:** perfil `admin` activo en `powergym.perfiles` para la cuenta `demo@barberiaelcorte.com` (misma contraseña actual que ya conoces; no se modificó). Datos demo insertados: coach Carlos Rodríguez, miembros Ana García (Plan Mensual Básico) y Luis Martínez (Plan Premium), 1 asistencia de hoy, 1 pago de $80.000, 1 gasto de $20.000 y 1 recordatorio. El login real se verificó en producción con un usuario QA temporal que se eliminó al terminar (sin dejar credenciales).
 
 ## Evidencia local y producción
 - `npm run verify` ✅: lint, typecheck, `check:secrets` (66 archivos), **15 tests Vitest**, build y presupuesto.
@@ -17,13 +18,11 @@
 - **Producción:** https://powergym-beige.vercel.app (proyecto `powergym`, root `web`, auto-deploy GitHub conectado, variables Supabase configuradas); `check:prod` ✅ (health, CSP estricta, 0 estilos inline, cabeceras/HSTS) y `test:e2e:prod` **6/6** ✅ sobre `e6c63d4`.
 - **Monitor:** workflow `Monitor de producción` cada 30 min contra `https://powergym-beige.vercel.app` (primer run manual `50311262639`).
 
-## Cómo continuar (acción manual pendiente)
-1. En Supabase Dashboard (proyecto compartido `uprtvsmxtrdjnwimiux`) → SQL Editor: pegar y ejecutar `web/supabase/migrations/0001_powergym_schema.sql`.
-2. En Supabase Dashboard → Project Settings → API → **Exposed schemas**: añadir `powergym` (junto a las existentes) y guardar.
-3. Crear un usuario de prueba en Authentication → Users y ejecutar `web/supabase/seed_admin.example.sql` reemplazando el correo por el del usuario (o insertar manualmente en `powergym.perfiles` con rol `admin`, `activo=true`).
-4. Probar login en https://powergym-beige.vercel.app y verificar carga de Dashboard/Miembros/Planes/Coaches.
-5. Implementar F2: Asistencia (UI), Rutinas, Inventario, Ventas POS (RPC `registrar_venta`), Pagos/Finanzas, Recordatorios y Configuración/usuarios (API route admin).
-6. Completar F3/F4: backups/restore con drill, rendimiento de campo, documentación final, release `v1.0.0` y auditoría Playbook final.
+## Cómo continuar
+1. Probar login en https://powergym-beige.vercel.app con la cuenta demo `demo@barberiaelcorte.com` (misma contraseña actual) y verificar Dashboard/Miembros/Planes/Coaches con datos reales; el flujo ya fue validado con un usuario QA temporal eliminado después.
+2. Implementar F2: Asistencia (UI), Rutinas, Inventario, Ventas POS (RPC `registrar_venta`), Pagos/Finanzas, Recordatorios y Configuración/usuarios (API route admin).
+3. Completar F3/F4: backups/restore con drill, rendimiento de campo, documentación final, release `v1.0.0` y auditoría Playbook final.
+4. Para futuros administradores: crear el usuario en Supabase Auth y ejecutar `web/supabase/seed_admin.example.sql` cambiando el correo (o insertar en `powergym.perfiles` con rol `admin`, `activo=true`).
 
 ## Rollback
 - `git revert <sha>` o descartar el commit; el prototipo original está en `legacy/` y en la copia temporal de `AppData/Local/Temp/opencode/app-Gym-backup-2026-12-18`.

@@ -45,7 +45,8 @@ Evaluación inicial (2026-12-18) del prototipo HTML/localStorage antes de la rec
 - **D11:** login y vistas principales con axe 0 violaciones; modal con `role=dialog`, foco atrapado, Escape y restauración.
 - **D12:** bundle `/` 760 KB raw / 217 KB gzip con presupuesto en CI/verify.
 - **CI/CD:** repo público `ecapdevilla/powergym`, Vercel `powergym` (https://powergym-beige.vercel.app, root `web`); CI `50310916809` ✅ (quality con 15 tests + 6 E2E, SBOM, audit y job `rls` PostgreSQL 17), CodeQL `50310916834` ✅ (0 alertas); `check:prod` OK y `test:e2e:prod` 6/6 ✅ sobre `e6c63d4`; monitor programado activo.
-- **Pendiente:** aplicar migración en Supabase (manual), módulos F2, backups/restore, monitor en verde tras Supabase, release `v1.0.0` y revisión con usuarios/pentest.
+- **Supabase producción:** migración `0001` aplicada vía SQL Editor (2026-12-18), esquema `powergym` expuesto en PostgREST (19 paths), perfil admin para `demo@barberiaelcorte.com` y datos demo cargados; login real y Dashboard con datos verificados en producción con usuario QA temporal eliminado después.
+- **Pendiente:** módulos F2, backups/restore con drill, release `v1.0.0` y revisión con usuarios/pentest.
 
 ## 4. Objetivo
 Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, pruebas y operación, replicando las prácticas de Barbería El Corte (CSP estricta, RLS probada en CI, E2E axe, backups, monitoreo, documentación viva). El score se recalificará al cierre de F1–F4 con evidencia de CI/despliegue.

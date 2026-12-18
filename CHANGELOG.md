@@ -11,6 +11,7 @@ Todos los cambios relevantes de PowerGym se documentan en este archivo. Formato 
 - **Esquema `powergym` en Supabase** con tablas de perfiles, miembros, planes, coaches, asistencias, rutinas, productos, ventas, pagos, gastos, recordatorios y configuración; RLS por rol (`admin`, `coach`, `miembro`); RPC atómica `registrar_venta`; triggers de `updated_at`.
 - **Pruebas RLS en PostgreSQL 17 local/CI** y pruebas unitarias/componente con Vitest.
 - **Primer corte funcional:** login/logout, Dashboard con métricas, CRUD de Miembros, Planes y Coaches.
+- **Producción real:** migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto en PostgREST; cuenta demo `demo@barberiaelcorte.com` con perfil `admin` activo y datos de ejemplo (coach, 2 miembros, asistencia, pago, gasto y recordatorio); deploy en https://powergym-beige.vercel.app verificado con `check:prod`, `test:e2e:prod` 6/6 y login real (usuario QA temporal eliminado).
 
 ### Eliminado (del prototipo, pendiente de paridad funcional)
 - Contraseñas en texto plano en `localStorage`, credenciales demo visibles en login, botones de depuración (`forceCreateUsers`, `debugAuth`, `clearAllData`) y dependencia de CDNs para la lógica de datos.

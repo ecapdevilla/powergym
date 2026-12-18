@@ -17,7 +17,7 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 - [x] Repositorio Git inicializado con `main`, `.gitignore`, `AGENTS.md`, `README.md`, `SECURITY.md`.
 - [x] Migración `0001_powergym_schema.sql` creada y probada en PostgreSQL 17 local con `rls_isolation.sql` (RLS por rol, RPC `registrar_venta` atómica, stock y descuento).
 - [x] Repositorio remoto en GitHub (`ecapdevilla/powergym`, público para habilitar CodeQL) y proyecto en Vercel (`powergym`, https://powergym-beige.vercel.app) con root directory `web` y auto-deploy conectado.
-- [ ] Migración `0001` aplicada en Supabase (esquema `powergym`) y expuesta en PostgREST (acción manual en Dashboard; plantilla `web/supabase/seed_admin.example.sql`).
+- [x] Migración `0001` aplicada en Supabase compartido (`uprtvsmxtrdjnwimiux`) el 2026-12-18 vía SQL Editor; esquema `powergym` expuesto en PostgREST (`pgrst.db_schemas` + `reload config/schema`); perfil `admin` activo para `demo@barberiaelcorte.com` y datos demo cargados (1 coach, 2 miembros, 1 asistencia, 1 pago, 1 gasto, 1 recordatorio); login real verificado en producción con usuario QA temporal (eliminado después).
 
 ## F1 — Núcleo full-stack
 - [x] Scaffold Next.js 16 + React 19 + TypeScript + Tailwind con CSP por nonce y cabeceras de seguridad.
@@ -56,4 +56,5 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 | Fecha | Fase | Cambio | Commit | Evidencia |
 |---|---|---|---|---|
 | 2026-12-18 | F0 | Auditoría del prototipo y fundación documental | `34214b4` | `docs/LEGACY_AUDIT.md`, requisitos, ADR, repo Git `ecapdevilla/powergym` y proyecto Vercel `powergym` |
-| 2026-12-18 | F1 | Scaffold Next.js, migración `0001_powergym_schema.sql`, RLS local y corte vertical (auth, Dashboard, Miembros, Planes, Coaches) | `34214b4` + `e6c63d4` | Local: 15 tests, 6 E2E, verify ✅, RLS PG17 ✅, bundle 760/217 KB; CI `50310916809` ✅ (quality + rls), CodeQL `50310916834` ✅ (0 alertas); deploy `e6c63d4` en https://powergym-beige.vercel.app con `check:prod` OK y `test:e2e:prod` 6/6 ✅; migración Supabase pendiente de aplicar manualmente |
+| 2026-12-18 | F1 | Scaffold Next.js, migración `0001_powergym_schema.sql`, RLS local y corte vertical (auth, Dashboard, Miembros, Planes, Coaches) | `34214b4` + `e6c63d4` + `33c503d` | Local: 15 tests, 6 E2E, verify ✅, RLS PG17 ✅, bundle 760/217 KB; CI `50310916809` ✅ (quality + rls), CodeQL `50310916834` ✅ (0 alertas); deploy `e6c63d4` en https://powergym-beige.vercel.app con `check:prod` OK, `test:e2e:prod` 6/6 ✅ y monitor `50311262639` ✅ |
+| 2026-12-18 | F1 | Migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto; perfil demo admin + datos demo; login real verificado en producción | (docs en esta iteración) | SQL Editor `Success. No rows returned`; PostgREST `powergym` 200 con 19 paths; RLS real y login demo verificados; usuario QA temporal eliminado |
