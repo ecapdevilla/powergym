@@ -15,7 +15,7 @@
 - [x] Backup lógico (`npm run backup`) y drill de restore local documentado en `docs/BACKUPS_Y_RECUPERACION.md`.
 - [x] Prueba real de login y smoke de las vistas F2 con Supabase real; API admin verificada (401 sin token, 201 con admin, limpieza posterior).
 - [x] `CHANGELOG.md`, `docs/PLAN_FASES.md`, `docs/AUDITORIA_PLAYBOOK.md` y handoff actualizados.
-- [x] Tag anotado `v1.0.0` y GitHub Release.
+- [x] Tag anotado `v1.0.0` y GitHub Release (commit de release `c5760c3`).
 
 ## Rollback
 - **Código:** `git revert <sha>` + push a `main` (Vercel auto-despliega), o Vercel → Deployments → Promote/Rollback.

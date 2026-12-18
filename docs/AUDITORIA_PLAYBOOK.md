@@ -72,3 +72,9 @@ Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, prue
 | D15 | Mantenimiento y ciclo de vida | 4 | Release `v1.0.0`, Dependabot semanal, política de parches y revisión trimestral 2027-03-18; brecha: SLA formal |
 
 **Total final: 54 / 60 = 90,0 % — Avanzado.**
+
+### Cierre y trazabilidad de release
+- **CI/CodeQL finales:** CI `50321494737` ✅ (quality + job `rls` PostgreSQL 17), CodeQL `50321494127` ✅ **0 alertas** sobre `c5760c3` (se corrigieron avisos `js/polynomial-redos` en la validación de email de la API admin y `js/insecure-temporary-file` / `js/file-access-to-http` en los scripts de backup/restore).
+- **Producción:** https://powergym-beige.vercel.app con `check:prod` OK, `test:e2e:prod` 7/7 y smoke real de las 7 vistas F2 con la cuenta demo.
+- **Drill de restore:** 13 tablas / 19 filas / RLS verificada en PostgreSQL 17 local.
+- **Release:** `v1.0.0` con tag anotado y GitHub Release; portafolio actualizado en https://ecapdevilla.github.io/portafolio-ecapdevilla/ (19 proyectos).
