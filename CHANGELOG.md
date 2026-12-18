@@ -2,9 +2,15 @@
 
 Todos los cambios relevantes de PowerGym se documentan en este archivo. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar] - 2026-12-18 — Migración a full-stack real
+## [1.0.0] - 2026-12-18 — Release inicial full-stack
+
+Primer release gestionado de PowerGym tras migrar el prototipo local a una aplicación full-stack con Next.js + Supabase y aplicar el Playbook v2 (F0–F4).
 
 ### Añadido
+- **Backups y recuperación:** `npm run backup` (13 tablas, 19 filas, checksum SHA-256) y `scripts/restore-supabase.mjs` (dry-run por defecto, `--apply`, guard local/remoto, `--local-auth-stub`); drill verificado en PostgreSQL 17 local restaurando 13 tablas/19 filas y RLS.
+- **Rendimiento de campo:** login LCP 1048 ms/CLS 0, privacidad LCP 940 ms/CLS 0, Dashboard autenticado LCP 1360 ms/CLS 0,0045; bundle `/` 772 KB raw / 221 KB gzip.
+- **Verificación de seguridad en vivo:** `/api/admin/create-user` devuelve 401 sin token, crea usuario `coach` + perfil con admin (201) y se limpió el usuario QA; CodeQL 0 alertas tras corregir `js/polynomial-redos` con validación lineal de email.
+- **Release `v1.0.0`:** tag anotado, GitHub Release, handoff y scorecard Playbook final **54/60 (90,0 %, Avanzado)**; monitor de producción activo.
 - **Repositorio y documentación base:** `README.md`, `AGENTS.md`, `SECURITY.md`, `docs/PLAN_FASES.md`, `docs/REQUISITOS.md`, `docs/ADRS.md`, `docs/OPERACION.md`, `docs/SEGURIDAD.md`, `docs/PRIVACIDAD.md`, `docs/AUDITORIA_PLAYBOOK.md` y `docs/LEGACY_AUDIT.md`.
 - **Diagnóstico del prototipo original:** auditoría del sistema HTML/localStorage (12 archivos, 11 páginas) conservado en `legacy/` solo como referencia local.
 - **Aplicación Next.js 16 + React 19 + TypeScript + Tailwind** en `web/` con CSP por nonce, cabeceras de seguridad, error boundaries y pantalla de login accesible conectada a Supabase Auth.

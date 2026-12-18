@@ -18,15 +18,15 @@ Documento vivo iniciado el 2026-12-18. Cada requisito tiene criterio de aceptaci
 | RF-11 | Pagos y finanzas | Registrar pagos de membresía y gastos; resumen de ingresos, gastos y utilidad por periodo | `FinanzasView.tsx`, tablas `pagos`/`gastos`; E2E panel F2 | ✅ |
 | RF-12 | Recordatorios | CRUD de recordatorios con plantilla de mensaje, estado y enlace WhatsApp | `RecordatoriosView.tsx`, tabla `recordatorios`; E2E panel F2 | ✅ |
 | RF-13 | Configuración y usuarios | Editar datos del gimnasio; `admin` crea usuarios de Auth + perfil vía API route con service role solo en servidor | `ConfiguracionView.tsx`, `/api/admin/create-user`, tabla `configuracion`; E2E panel F2 | ✅ |
-| RF-14 | Respaldo y exportación | Exportar datos del gimnasio a JSON/CSV y respaldo lógico completo con restore verificado | Scripts `backup`/`restore`, `docs/BACKUPS_Y_RECUPERACION.md` | Pendiente |
+| RF-14 | Respaldo y exportación | Exportar datos del gimnasio a JSON/CSV y respaldo lógico completo con restore verificado | `backup-supabase.mjs` (13 tablas/19 filas/checksum), `restore-supabase.mjs` (dry-run/apply/guard), drill local PostgreSQL 17; `docs/BACKUPS_Y_RECUPERACION.md` | ✅ |
 
 ## Requisitos no funcionales (RNF)
 | ID | Requisito | Criterio de aceptación | Implementación / evidencia | Estado |
 |---|---|---|---|---|
-| RNF-01 | Seguridad de aplicación | CSP con nonce y `strict-dynamic`, `style-src 'self'` sin inline, cabeceras completas, service key solo servidor, RLS en todas las tablas, 0 secretos, SAST/SBOM/audit | `proxy.ts`, `next.config.mjs`, migraciones, CI/CodeQL | En curso |
-| RNF-02 | Privacidad | Política `/privacidad`, inventario de datos, logs sin PII, mínimo privilegio | `privacidad/page.tsx`, `docs/PRIVACIDAD.md`, logger | Pendiente |
-| RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login y vistas; etiquetas, contraste, foco, modales con trampa de foco/Escape | E2E Playwright + axe-core | Pendiente |
-| RNF-04 | Rendimiento | Presupuesto de bundle en CI; vistas pesadas con carga diferida; LCP/CLS medidos | `check-budget.mjs`, `next/dynamic`, `docs/RENDIMIENTO.md` | Pendiente |
-| RNF-05 | Disponibilidad y operación | `/api/health`, monitor programado, `check:prod`, logs estructurados, runbook | `api/health`, `check-production.mjs`, `.github/workflows/monitor.yml` | Pendiente |
-| RNF-06 | Calidad y CI/CD | `verify` + E2E + job RLS PostgreSQL 17 + CodeQL + audit + SBOM en verde antes de integrar; SemVer y rollback | CI, tests, `docs/RELEASE.md` | Pendiente |
-| RNF-07 | Mantenimiento | Dependabot semanal, política de parches y revisión trimestral | `.github/dependabot.yml`, `docs/OPERACION.md` | Pendiente |
+| RNF-01 | Seguridad de aplicación | CSP con nonce y `strict-dynamic`, `style-src 'self'` sin inline, cabeceras completas, service key solo servidor, RLS en todas las tablas, 0 secretos, SAST/SBOM/audit | `proxy.ts`, `next.config.mjs`, migraciones, CI/CodeQL (`50318947071`, 0 alertas), API admin 401/201 verificada | ✅ |
+| RNF-02 | Privacidad | Política `/privacidad`, inventario de datos, logs sin PII, mínimo privilegio | `privacidad/page.tsx`, `docs/PRIVACIDAD.md`, `docs/SEGURIDAD.md` | ✅ |
+| RNF-03 | Accesibilidad WCAG 2.2 AA | 0 violaciones axe en login y vistas; etiquetas, contraste, foco, modales con trampa de foco/Escape | E2E Playwright + axe-core (7/7, 0 violaciones) | ✅ |
+| RNF-04 | Rendimiento | Presupuesto de bundle en CI; vistas pesadas con carga diferida; LCP/CLS medidos | `check-budget.mjs` (772/221 KB), `next/dynamic`, `docs/RENDIMIENTO.md` (LCP 940–1360 ms, CLS ≤0,0045) | ✅ |
+| RNF-05 | Disponibilidad y operación | `/api/health`, monitor programado, `check:prod`, logs estructurados, runbook | `api/health`, `check-production.mjs`, monitor workflow, `docs/OPERACION.md` | ✅ |
+| RNF-06 | Calidad y CI/CD | `verify` + E2E + job RLS PostgreSQL 17 + CodeQL + audit + SBOM en verde antes de integrar; SemVer y rollback | CI/CodeQL verdes, release `v1.0.0`, `docs/RELEASE.md` | ✅ |
+| RNF-07 | Mantenimiento | Dependabot semanal, política de parches y revisión trimestral | `.github/dependabot.yml`, `docs/RELEASE.md`, `docs/OPERACION.md` | ✅ |

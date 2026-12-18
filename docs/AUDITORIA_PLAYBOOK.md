@@ -50,4 +50,25 @@ Evaluación inicial (2026-12-18) del prototipo HTML/localStorage antes de la rec
 - **Pendiente:** backups/restore con drill, release `v1.0.0` formal, medición de campo y revisión con usuarios/pentest.
 
 ## 4. Objetivo
-Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, pruebas y operación, replicando las prácticas de Barbería El Corte (CSP estricta, RLS probada en CI, E2E axe, backups, monitoreo, documentación viva). El score se recalificará al cierre de F1–F4 con evidencia de CI/despliegue.
+Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, pruebas y operación, replicando las prácticas de Barbería El Corte (CSP estricta, RLS probada en CI, E2E axe, backups, monitoreo, documentación viva).
+
+## 5. Evaluación final v1.0.0 (2026-12-18)
+| # | Dimensión | Puntaje | Evidencia principal |
+|---|---|---:|---|
+| D1 | Requisitos y trazabilidad | 4 | `docs/REQUISITOS.md` (14 RF + 7 RNF con evidencia) |
+| D2 | Diseño y arquitectura | 4 | ADR-001..005, Next.js 16 + Supabase `powergym`, vistas modulares y `next/dynamic` |
+| D3 | Código y control de versiones | 3 | TypeScript estricto, ESLint, repo limpio; sin revisión por pares (proyecto unipersonal) |
+| D4 | Pruebas y verificación | 4 | 15 Vitest + 7 E2E Playwright/axe + job `rls` PostgreSQL 17 + smoke real de 7 vistas F2; brecha: E2E en proyecto Supabase de pruebas separado |
+| D5 | CI/CD, releases y entornos | 3 | CI quality+rls, CodeQL, Vercel auto-deploy, release `v1.0.0`; without rollback drill formal en Vercel |
+| D6 | Errores y resiliencia | 3 | RPC atómica, restricciones/stock, validación; sin rate limit específico en API admin |
+| D7 | Observabilidad y operación | 3 | `/api/health`, monitor 30 min, `check:prod`, runbook; sin APM/RUM de terceros (decisión de privacidad) |
+| D8 | Datos, migraciones y calidad | 4 | Migración `0001` aplicada/verificada, RLS por rol, drill de restore 13 tablas/19 filas |
+| D9 | Integraciones y contratos | 3 | Supabase Auth/PostgREST/RPC, API admin validada; sin contrato OpenAPI formal |
+| D10 | Seguridad, privacidad y cumplimiento | 4 | CSP estricta con nonce, 0 estilos inline, headers COOP/CORP/HSTS, RLS, API admin 401/201, CodeQL 0 alertas; brecha: pentest externo |
+| D11 | UX y accesibilidad | 4 | 0 violaciones axe en login, 10 vistas y modales; foco atrapado/Escape/restauración; brecha: revisión manual con usuarios |
+| D12 | Rendimiento, escalabilidad y FinOps | 4 | Presupuesto CI 772/221 KB, lazy-loading, LCP 940–1360 ms, CLS ≤0,0045; sin pruebas de carga formales |
+| D13 | Backups y recuperación (DR) | 4 | `npm run backup` + `restore-supabase.mjs` + drill local; brecha: drill en proyecto Supabase remoto de pruebas |
+| D14 | Documentación, contexto y agentes IA | 3 | README, AGENTS, ADR, requisitos, operación, seguridad, privacidad, backups, release, handoffs y changelog |
+| D15 | Mantenimiento y ciclo de vida | 4 | Release `v1.0.0`, Dependabot semanal, política de parches y revisión trimestral 2027-03-18; brecha: SLA formal |
+
+**Total final: 54 / 60 = 90,0 % — Avanzado.**

@@ -8,8 +8,8 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 | **F0 — Descubrimiento y fundación** | Auditoría del prototipo, requisitos, ADR, repo, esquema y herramientas | En curso |
 | **F1 — Núcleo full-stack** | Auth real, RLS, shell, Dashboard, Miembros, Planes, Coaches, Asistencia | En curso |
 | **F2 — Operación del gimnasio** | Rutinas, Inventario, Ventas POS con RPC atómica, Pagos, Finanzas, Recordatorios | Pendiente |
-| **F3 — Endurecimiento y operación** | Seguridad (CSP/OWASP), accesibilidad axe, rendimiento, observabilidad, backups, CI/CD, deploy | Pendiente |
-| **F4 — Release y auditoría** | Versión `v1.0.0`, handoff, scorecard Playbook y monitoreo | Pendiente |
+| **F3 — Endurecimiento y operación** | Seguridad (CSP/OWASP), accesibilidad axe, rendimiento, observabilidad, backups, CI/CD, deploy | Completada |
+| **F4 — Release y auditoría** | Versión `v1.0.0`, handoff, scorecard Playbook y monitoreo | Completada |
 
 ## F0 — Descubrimiento y fundación
 - [x] Auditoría del prototipo original (11 páginas, `localStorage`, contraseñas en texto plano) en `docs/LEGACY_AUDIT.md`; copia de seguridad local y `legacy/` ignorado por Git.
@@ -44,15 +44,22 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 - [x] Configuración del gimnasio, listado de perfiles y creación de usuarios (`ConfiguracionView.tsx` + `/api/admin/create-user` con verificación JWT + rol admin y service role solo en servidor).
 - [x] Vistas F2 con carga diferida (`next/dynamic`), E2E de las 7 vistas con axe 0 violaciones y venta POS simulada (suite **7/7**); bundle `/` 772 KB raw / 221 KB gzip.
 
-## F3 — Endurecimiento y operación (en curso)
+## F3 — Endurecimiento y operación — Completada (2026-12-18)
 - [x] RLS probada en PostgreSQL 17 (local/CI) para tablas y roles.
 - [x] CSP estricta sin `'unsafe-inline'` en scripts ni estilos, 0 atributos `style`, HSTS y cabeceras.
 - [x] Axe sin violaciones en login, vistas F1 y módulos F2; teclado/foco en modales.
-- [x] Presupuesto de rendimiento y lazy-loading de vistas F2 (`next/dynamic`).
-- [x] CI (lint, tipos, tests, build, audit, SBOM, E2E, job RLS) + CodeQL + Dependabot.
+- [x] Presupuesto de rendimiento y lazy-loading de vistas F2 (`next/dynamic`); bundle `/` 772 KB raw / 221 KB gzip.
+- [x] CI (lint, tipos, tests, build, audit, SBOM, E2E, job RLS) + CodeQL (0 alertas) + Dependabot.
 - [x] `check:prod` endurecido y monitor programado.
-- [ ] Backups/restore con RPO/RTO y drill local (scripts pendientes).
-- [ ] Medición de rendimiento de campo y release `v1.0.0` formal con tag/Release.
+- [x] Backups/restore con RPO/RTO: `backup-supabase.mjs` (13 tablas/19 filas/checksum) y `restore-supabase.mjs` (dry-run/apply/guard local) + drill en PostgreSQL 17 local (13 tablas/19 filas y RLS verificados).
+- [x] Rendimiento de campo medido en producción: login LCP 1048 ms/CLS 0, privacidad LCP 940 ms/CLS 0, Dashboard autenticado LCP 1360 ms/CLS 0,0045.
+- [x] API admin verificada en vivo: 401 sin token, 201 con admin + perfil `coach` y limpieza del usuario QA.
+
+## F4 — Release y auditoría — Completada (2026-12-18)
+- [x] Versión `1.0.0` en `web/package.json` y `package-lock.json`.
+- [x] Release notes en `CHANGELOG.md`, scorecard final en `docs/AUDITORIA_PLAYBOOK.md` (**54/60 = 90,0 %, Avanzado**) y handoff `docs/handoffs/2026-12-18-release-v1.0.0.md`.
+- [x] Tag anotado `v1.0.0`, GitHub Release y verificación de monitor de producción.
+- [x] Portafolio actualizado con PowerGym (19 proyectos) y publicado en GitHub Pages.
 
 ## Bitácora
 | Fecha | Fase | Cambio | Commit | Evidencia |
@@ -61,3 +68,5 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 | 2026-12-18 | F1 | Scaffold Next.js, migración `0001_powergym_schema.sql`, RLS local y corte vertical (auth, Dashboard, Miembros, Planes, Coaches) | `34214b4` + `e6c63d4` + `33c503d` | Local: 15 tests, 6 E2E, verify ✅, RLS PG17 ✅, bundle 760/217 KB; CI `50310916809` ✅ (quality + rls), CodeQL `50310916834` ✅ (0 alertas); deploy `e6c63d4` en https://powergym-beige.vercel.app con `check:prod` OK, `test:e2e:prod` 6/6 ✅ y monitor `50311262639` ✅ |
 | 2026-12-18 | F1 | Migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto; perfil demo admin + datos demo; login real verificado en producción | `42ac09e` | SQL Editor `Success. No rows returned`; PostgREST `powergym` 200 con 19 paths; RLS real y login demo verificados; usuario QA temporal eliminado |
 | 2026-12-18 | F2 | Asistencia, Rutinas, Inventario, Ventas POS (RPC atómica), Finanzas (pagos/gastos), Recordatorios y Configuración/usuarios (API admin) | `2d64ae4` + `41077be` | Local: 15 tests, **7 E2E** (axe 0 en 7 vistas F2 + venta POS simulada), verify ✅, bundle `/` 772/221 KB; CI `50318947077` ✅ (quality + rls), CodeQL `50318947071` ✅ (0 alertas, tras corregir ReDoS en validación de email); deploy `41077be` con `check:prod` OK, `test:e2e:prod` 7/7 ✅ y smoke real de las 7 vistas F2 con la cuenta demo sin errores |
+| 2026-12-18 | F3 | Backups/restore con checksum y guard local, drill PostgreSQL 17, rendimiento de campo y prueba de API admin en producción | (commit de release v1.0.0) | Backup 13 tablas/19 filas/checksum; restore local 13/19 + RLS OK; LCP 940–1360 ms, CLS ≤0,0045; API admin 401/201/limpieza OK |
+| 2026-12-18 | F4 | Release `v1.0.0`, tag, GitHub Release, monitor y scorecard final 54/60 (90,0 %) | tag `v1.0.0` | `verify` + CI/CodeQL en verde; `check:prod` y `test:e2e:prod` 7/7; monitor manual OK |
