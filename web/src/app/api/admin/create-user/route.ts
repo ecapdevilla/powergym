@@ -61,7 +61,17 @@ export async function POST(req: Request) {
   const telefono = typeof body.telefono === "string" ? body.telefono.trim() : "";
 
   if (!nombre || nombre.length > 120) return NextResponse.json({ error: "Nombre inválido" }, { status: 400 });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+  const at = email.indexOf("@");
+  const dot = email.lastIndexOf(".");
+  const validEmail =
+    email.length > 0 &&
+    email.length <= 254 &&
+    at > 0 &&
+    at === email.lastIndexOf("@") &&
+    dot > at + 1 &&
+    dot < email.length - 1 &&
+    !/\s/.test(email);
+  if (!validEmail) {
     return NextResponse.json({ error: "Correo inválido" }, { status: 400 });
   }
   if (password.length < 8 || password.length > 72) {
