@@ -89,7 +89,7 @@ export function VentasView({ onToast }: Props) {
           {loading ? <div className="empty">Cargando productos...</div> : activos.length === 0 ? <div className="empty"><p>No hay productos activos.</p></div> : (
             <div className="grid-cards">
               {activos.map((p) => (
-                <button key={p.id} type="button" className="pos-product" onClick={() => add(p)} disabled={p.stock <= cantEnCarrito(p.id)} aria-label={`Agregar ${p.nombre} al carrito`}>
+                <button key={p.id} type="button" className="pos-product" onClick={() => add(p)} disabled={p.stock <= cantEnCarrito(p.id)}>
                   <span className="cell-main">{p.nombre}</span>
                   <span className="plan-price">{fmtMoney(p.precio_venta)}</span>
                   <span className="cell-sub">Stock: {p.stock - cantEnCarrito(p.id)}</span>

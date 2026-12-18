@@ -243,7 +243,7 @@ export default function AppShell() {
           </nav>
 
           <div className="sidebar-footer">
-            <button type="button" className="user-chip" onClick={signOut} aria-label={`Cerrar sesión (${perfil.nombre || perfil.email})`}>
+            <button type="button" className="user-chip" onClick={signOut}>
               <div className="user-avatar">{initials(perfil.nombre || perfil.email)}</div>
               <div className="user-info">
                 <div className="user-name">{perfil.nombre || perfil.email}</div>

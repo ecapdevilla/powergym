@@ -346,7 +346,7 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
 
     await page.getByRole("button", { name: "Ventas", exact: true }).click();
     await expect(page.getByRole("heading", { name: /Productos/i })).toBeVisible();
-    await page.getByRole("button", { name: /Agregar Agua 500ml al carrito/i }).click();
+    await page.getByRole("button", { name: /Agua 500ml/i }).first().click();
     await page.getByRole("button", { name: /Cobrar/i }).click();
     await expect(page.getByRole("status")).toContainText("Venta registrada");
     await expectNoAxeViolations(page);
