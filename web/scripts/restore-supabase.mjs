@@ -90,10 +90,11 @@ for (const table of ORDER) {
 }
 sql.push("commit;");
 
-const tmp = path.join(os.tmpdir(), `powergym-restore-${Date.now()}.sql`);
-fs.writeFileSync(tmp, sql.join("\n") + "\n", "utf8");
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "powergym-restore-"));
+const tmpFile = path.join(tmpDir, "restore.sql");
+fs.writeFileSync(tmpFile, sql.join("\n") + "\n", { encoding: "utf8", mode: 0o600 });
 try {
-  const res = spawnSync("psql", [databaseUrl, "-v", "ON_ERROR_STOP=1", "-q", "-f", tmp], { encoding: "utf8" });
+  const res = spawnSync("psql", [databaseUrl, "-v", "ON_ERROR_STOP=1", "-q", "-f", tmpFile], { encoding: "utf8" });
   if (res.error) fail(`No se pudo ejecutar psql: ${res.error.message}`);
   if (res.status !== 0) {
     console.error(res.stderr || res.stdout);
@@ -102,5 +103,5 @@ try {
   console.log(`Restore aplicado en ${host}: ${ORDER.length} tablas, ${totalRows} filas.`);
   for (const table of ORDER) console.log(`  ${table}: ${(data[table] || []).length}`);
 } finally {
-  fs.rmSync(tmp, { force: true });
+  fs.rmSync(tmpDir, { recursive: true, force: true });
 }

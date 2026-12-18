@@ -26,26 +26,12 @@ const TABLES = [
 ];
 const PAGE = 1000;
 
-function loadEnv() {
-  const env = { ...process.env };
-  const file = path.join(WEB_DIR, ".env.local");
-  if (fs.existsSync(file)) {
-    for (const line of fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
-      const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
-      if (!m || env[m[1]]) continue;
-      let v = m[2].trim();
-      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
-      env[m[1]] = v;
-    }
-  }
-  return env;
-}
-
-const env = loadEnv();
-const base = (env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
-const key = env.SUPABASE_SERVICE_ROLE_KEY || "";
+// Las variables se cargan con `node --env-file-if-exists=.env.local` (ver package.json)
+// o se pasan por el entorno del proceso; el script no lee archivos de entorno.
+const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 if (!base || !key) {
-  console.error("Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY (env o web/.env.local).");
+  console.error("Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY (usa npm run backup para cargar web/.env.local).");
   process.exit(1);
 }
 
