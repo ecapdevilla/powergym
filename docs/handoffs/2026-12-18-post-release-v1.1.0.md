@@ -9,9 +9,12 @@
 - **Dependabot:** actualizado `@axe-core/playwright` a 4.14.1; cerrados PRs mayores (TypeScript 7, ESLint 10, jest-dom 8, jsdom 31) con nota de planificación; 0 PRs abiertos.
 - **Scorecard Playbook v2:** **57/60 = 95,0 % (Avanzado)** (D5, D6 y D9 suben a 4).
 
-## Evidencia local
+## Evidencia local y producción
 - `npm run verify` ✅ (lint, tipos, 25 tests, secretos, build, presupuesto 772/221 KB).
-- `npm run test:e2e` 7/7 ✅ (no modificado por esta iteración).
+- `npm run test:e2e` 7/7 ✅; con axe-core 4.14.1 se detectaron y corrigieron dos nombres accesibles (`user-chip` y botones POS) en `b73eabd`.
+- **CI/CodeQL:** CI `50324474897` ✅ (quality + job `rls`), CodeQL `50324474873` ✅ **0 alertas** sobre `b73eabd`.
+- **Producción:** deploy `b73eabd`; `check:prod` ✅; `test:e2e:prod` 7/7 ✅.
+- **Release `v1.1.0`:** tag anotado y GitHub Release sobre el commit final de documentación.
 
 ## Pendiente externo / no bloqueante (100 % verificable dentro del repo)
 1. Drill de restore en un proyecto Supabase de pruebas separado (la cuenta está en el límite de proyectos free; requiere proyecto/ventana).

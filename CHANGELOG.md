@@ -10,6 +10,7 @@ Todos los cambios relevantes de PowerGym se documentan en este archivo. Formato 
 - **Validación extraída** a `web/src/lib/validation.ts` (email lineal, payload de creación de usuario, IP de cliente) reutilizada por la API route.
 - **Rollback drill formal en Vercel:** promoción del deployment anterior (`c5760c3`, `dpl_GhMLmHi6nMtpBQGG9BkNsD6RTwPa`), health y `check:prod` OK; re-promoción del release `50b80fa` (`dpl_DBBSioAddTiEJ9eCddHrKRhSEWsh`), health `50b80fa` y `check:prod` OK.
 - **Dependabot:** aplicado `@axe-core/playwright` 4.14.1; cerrados los PRs de actualizaciones mayores (TypeScript 7, ESLint 10, jest-dom 8, jsdom 31) pospuestas para ventana planificada; 0 PRs abiertos.
+- **Accesibilidad axe 4.14:** corregidos nombres accesibles de `user-chip` y botones de producto POS (`b73eabd`); E2E 7/7 en local y producción con 0 violaciones.
 
 ### Cambios
 - **Scorecard Playbook v2:** **57/60 = 95,0 % (Avanzado)** (D5, D6 y D9 suben a 4 con rollback drill, rate limit y contrato OpenAPI).
