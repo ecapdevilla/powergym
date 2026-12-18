@@ -1,0 +1,50 @@
+# Auditoría Playbook de Desarrollo v2 — PowerGym
+
+Evaluación inicial (2026-12-18) del prototipo HTML/localStorage antes de la reconstrucción full-stack. Se actualizará al cierre de cada fase.
+
+## 1. Scorecard inicial
+| # | Dimensión | Puntaje | Evidencia y brecha principal |
+|---|---|---:|---|
+| D1 | Requisitos y trazabilidad | 1 | 11 páginas funcionales identificadas; sin especificación formal. Ahora `docs/REQUISITOS.md`. |
+| D2 | Diseño y arquitectura | 1 | Todo en cliente con `localStorage`; sin backend ni separación de capas. |
+| D3 | Código y control de versiones | 0 | Sin Git, sin lint/tipos; ~7.400 líneas HTML/JS con `onclick` y `innerHTML`. |
+| D4 | Pruebas y verificación | 0 | Sin pruebas ni CI. |
+| D5 | CI/CD, releases y entornos | 0 | Sin repositorio remoto, pipeline ni despliegue. |
+| D6 | Errores y resiliencia | 1 | `try/catch` aislados; sin manejo de errores de red ni reintentos. |
+| D7 | Observabilidad y operación | 0 | Solo `console.log` (incluye credenciales); sin health ni monitoreo. |
+| D8 | Datos, migraciones y calidad | 0 | JSON en `localStorage`, contraseñas en texto plano, sin integridad referencial. |
+| D9 | Integraciones y contratos | 1 | Consumo de CDNs (Tailwind, Font Awesome, Chart.js) y `wa.me`; sin contratos propios. |
+| D10 | Seguridad, privacidad y cumplimiento | 0 | Auth y autorización en cliente, credenciales demo visibles, XSS por `innerHTML`, sin CSP. |
+| D11 | UX y accesibilidad | 1 | UI funcional pero sin axe, sin foco atrapado en modales ni etiquetas consistentes. |
+| D12 | Rendimiento, escalabilidad y FinOps | 1 | Sin presupuesto; CDN externos; datos solo locales. |
+| D13 | Backups y recuperación | 0 | Sin respaldo ni recuperación. |
+| D14 | Documentación, contexto y agentes IA | 0 | Sin README ni documentación. |
+| D15 | Mantenimiento y ciclo de vida | 0 | Sin versionado, dependencias fijadas ni mantenimiento. |
+
+**Total inicial: 6 / 60 (10,0 %) — Inicial.**
+
+## 2. Hallazgos priorizados
+| # | Hallazgo | Severidad | Plan |
+|---|---|---|---|
+| 1 | Contraseñas en texto plano y auth en cliente | Crítica | ADR-001/002: Supabase Auth + RLS por rol; eliminar `localStorage` como fuente de verdad |
+| 2 | Funciones destructivas/debug expuestas (`clearAllData`, `forceCreateUsers`) | Crítica | No migrar; nueva app sin herramientas de debug |
+| 3 | Sin backend, respaldo ni multiusuario | Alta | PostgreSQL en esquema `powergym`, backups y restore probados |
+| 4 | XSS por `innerHTML` + `onclick` inline | Alta | React (escape automático), CSP con nonce, sin `dangerouslySetInnerHTML` |
+| 5 | CDNs sin control ni CSP | Media | Dependencias npm con lockfile; fuentes y estilos propios; CSP estricta |
+| 6 | Sin pruebas, CI ni documentación | Alta | Vitest, Playwright+axe, job RLS PostgreSQL 17, CI/CodeQL/Dependabot |
+| 7 | Accesibilidad incompleta | Media | Diseño accesible desde el inicio + axe E2E + foco en modales |
+| 8 | Integridad de ventas/stock | Alta | RPC atómica `registrar_venta` (ADR-004) |
+| 9 | Sin observabilidad | Media | `/api/health`, logs JSON sin PII, `check:prod` y monitor |
+| 10 | Sin operación ni ciclo de vida | Media | Runbook, release SemVer, rollback, Dependabot y revisión trimestral |
+
+## 3. Avance iteración 1 (2026-12-18)
+- **D1/D2/D3/D14:** requisitos, ADR-001..005, repo Git, `AGENTS.md`, documentación base y arquitectura Next.js + Supabase (`powergym`).
+- **D4:** 15 tests Vitest (utilidades, login, CSP proxy, validadores `check-production`) + 6 E2E Playwright/axe + `rls_isolation.sql` en PostgreSQL 17.
+- **D8:** esquema `powergym` con 13 tablas, RLS por rol, funciones `SECURITY DEFINER` con `search_path` fijo, RPC `registrar_venta` atómica y seed de catálogo; prueba local de aislamiento y RPC superada.
+- **D10:** CSP con nonce, `style-src 'self'`, 0 atributos `style` en TSX, cabeceras COOP/CORP/X-Permitted, escaneo de secretos, auth real Supabase y contraseñas fuera de la app.
+- **D11:** login y vistas principales con axe 0 violaciones; modal con `role=dialog`, foco atrapado, Escape y restauración.
+- **D12:** bundle `/` 760 KB raw / 217 KB gzip con presupuesto en CI/verify.
+- **Pendiente:** aplicar migración en Supabase, publicar repo/Vercel, CI/CodeQL verdes, módulos F2, backups/restore, monitor y release `v1.0.0`.
+
+## 4. Objetivo
+Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, pruebas y operación, replicando las prácticas de Barbería El Corte (CSP estricta, RLS probada en CI, E2E axe, backups, monitoreo, documentación viva). El score se recalificará al cierre de F1–F4 con evidencia de CI/despliegue.

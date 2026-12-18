@@ -1,0 +1,55 @@
+# PowerGym — Sistema de gestión de gimnasio
+
+Aplicación web full-stack para administrar un gimnasio: miembros, planes, asistencias, coaches, rutinas, inventario, ventas POS, finanzas y recordatorios. Construida con Next.js 16 + React 19 + TypeScript + Supabase (PostgreSQL, Auth y Row Level Security) bajo el Playbook de Desarrollo de Alto Nivel v2.
+
+> El prototipo original en HTML/JS/localStorage se conserva en `legacy/` (ignorado por Git) solo como referencia local; no se publica ni contiene credenciales reales.
+
+## Estado
+- **Iteración 1 en curso:** fundación del proyecto, esquema `powergym` con RLS, auth real y primeras vistas (Dashboard, Miembros, Planes, Coaches).
+- Producción: pendiente de aplicar migraciones en Supabase y desplegar en Vercel.
+
+## Stack
+- **Frontend/SSR:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS.
+- **Datos y auth:** Supabase (`@supabase/supabase-js`) con esquema dedicado `powergym` y RLS por rol (`admin`, `coach`, `miembro`).
+- **Calidad:** ESLint, TypeScript estricto, Vitest + Testing Library, Playwright + axe-core, CI GitHub Actions con PostgreSQL 17.
+- **Despliegue:** Vercel.
+
+## Estructura
+```
+app-Gym/
+├── docs/                  # plan, requisitos, ADR, auditoría, operación, seguridad, privacidad
+├── web/                   # aplicación Next.js
+│   ├── src/app/           # layout, páginas, API routes, estilos y proxy CSP
+│   ├── src/components/    # shell, vistas y modales
+│   ├── src/lib/           # Supabase, tipos, datos, utilidades
+│   ├── supabase/          # migraciones SQL y pruebas RLS
+│   ├── scripts/           # verificación de secretos, presupuesto, producción, respaldo
+│   └── tests/             # unitarias (Vitest) y E2E (Playwright)
+├── legacy/                # prototipo original (ignorado por Git)
+└── README.md
+```
+
+## Inicio rápido
+```bash
+cd web
+npm ci
+cp .env.local.example .env.local   # completar con Supabase (nunca commitear)
+npm run dev                        # http://localhost:3000
+```
+
+Verificación antes de cerrar:
+```bash
+cd web
+npm run verify        # lint + tipos + secretos + tests + build + presupuesto
+npm run test:e2e      # Playwright + axe (local sin Chromium: PW_CHANNEL=chrome npm run test:e2e)
+```
+
+## Documentación
+- `docs/PLAN_FASES.md` — fases, hitos y bitácora.
+- `docs/REQUISITOS.md` — requisitos funcionales y no funcionales con evidencia.
+- `docs/ADRS.md` — decisiones de arquitectura.
+- `docs/AUDITORIA_PLAYBOOK.md` — evaluación Playbook v2 y brechas.
+- `docs/OPERACION.md` — despliegue, monitoreo y rollback.
+- `docs/SEGURIDAD.md` y `SECURITY.md` — modelo de amenazas y divulgación responsable.
+- `docs/PRIVACIDAD.md` — datos personales tratados y finalidades.
+- `docs/LEGACY_AUDIT.md` — diagnóstico del prototipo original migrado.

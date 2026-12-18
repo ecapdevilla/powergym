@@ -1,0 +1,59 @@
+# Plan de fases y bitácora — PowerGym
+
+Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reconstrucción: 2026-12-18.
+
+## Resumen de fases
+| Fase | Objetivo | Estado |
+|---|---|---|
+| **F0 — Descubrimiento y fundación** | Auditoría del prototipo, requisitos, ADR, repo, esquema y herramientas | En curso |
+| **F1 — Núcleo full-stack** | Auth real, RLS, shell, Dashboard, Miembros, Planes, Coaches, Asistencia | En curso |
+| **F2 — Operación del gimnasio** | Rutinas, Inventario, Ventas POS con RPC atómica, Pagos, Finanzas, Recordatorios | Pendiente |
+| **F3 — Endurecimiento y operación** | Seguridad (CSP/OWASP), accesibilidad axe, rendimiento, observabilidad, backups, CI/CD, deploy | Pendiente |
+| **F4 — Release y auditoría** | Versión `v1.0.0`, handoff, scorecard Playbook y monitoreo | Pendiente |
+
+## F0 — Descubrimiento y fundación
+- [x] Auditoría del prototipo original (11 páginas, `localStorage`, contraseñas en texto plano) en `docs/LEGACY_AUDIT.md`; copia de seguridad local y `legacy/` ignorado por Git.
+- [x] Requisitos funcionales/no funcionales en `docs/REQUISITOS.md`; ADR-001..005 en `docs/ADRS.md`.
+- [x] Repositorio Git inicializado con `main`, `.gitignore`, `AGENTS.md`, `README.md`, `SECURITY.md`.
+- [x] Migración `0001_powergym_schema.sql` creada y probada en PostgreSQL 17 local con `rls_isolation.sql` (RLS por rol, RPC `registrar_venta` atómica, stock y descuento).
+- [ ] Repositorio remoto en GitHub y proyecto en Vercel.
+- [ ] Migración `0001` aplicada en Supabase (esquema `powergym`) y expuesta en PostgREST (acción manual en Dashboard).
+
+## F1 — Núcleo full-stack
+- [x] Scaffold Next.js 16 + React 19 + TypeScript + Tailwind con CSP por nonce y cabeceras de seguridad.
+- [x] Cliente Supabase (`schema: "powergym"`) y flujo de sesión (login, perfil, rechazo de inactivos/sin perfil, logout).
+- [x] Shell accesible con navegación y vista por rol (`admin`, `coach`, `miembro`).
+- [x] Dashboard con métricas reales (miembros activos, asistencias hoy, ingresos/gastos/Utilidad del mes, stock bajo).
+- [~] Vistas Miembros, Planes y Coaches con CRUD y validación; Asistencia pendiente (esquema listo).
+- [x] Pruebas unitarias/componente (15) y E2E (6) con Supabase simulado; RLS local en PostgreSQL 17.
+
+### Evidencia local iteración 1 (2026-12-18)
+- `npm run verify` ✅: lint, typecheck, escaneo de secretos (66 archivos), **15/15 tests Vitest**, build y presupuesto OK.
+- `npm run test:e2e` ✅ **6/6** (Chrome local): 4 públicas (CSP/axe/privacidad) + 2 panel (login simulado, Dashboard/Miembros/Planes/Coaches con axe 0 violaciones, modal con foco atrapado/Escape).
+- PostgreSQL 17 temporal: migración `0001` aplicada + `rls_isolation.sql` ✅ (admin/coach/miembro/inactivo/sin perfil/anon + RPC venta atómica con stock insuficiente y descuento inválido).
+- Bundle `/`: **760 KB raw / 217 KB gzip** (límite 850/240); `/privacidad` 461/139.
+- HTML SSR: 0 atributos `style` inline; CSP `script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self'`; cabeceras COOP/CORP/X-Permitted/HSTS.
+
+## F2 — Operación del gimnasio
+- [ ] Rutinas con ejercicios y asignación a miembros.
+- [ ] Inventario con stock mínimo y ajustes.
+- [ ] Ventas POS con RPC atómica `registrar_venta` y recibo.
+- [ ] Pagos de membresía y Finanzas (ingresos, gastos, utilidad, gráficos).
+- [ ] Recordatorios con plantillas y enlaces WhatsApp.
+- [ ] Configuración del gimnasio y gestión de usuarios (API admin con service role).
+
+## F3 — Endurecimiento y operación
+- [ ] RLS probada en PostgreSQL 17 (local/CI) para cada tabla y rol.
+- [ ] CSP estricta sin `'unsafe-inline'` en scripts ni estilos, 0 atributos `style`, HSTS y cabeceras.
+- [ ] Axe sin violaciones en login y vistas; teclado/foco en modales.
+- [ ] Presupuesto de rendimiento y lazy-loading de vistas/modales.
+- [ ] CI (lint, tipos, tests, build, audit, SBOM, E2E, job RLS) + CodeQL + Dependabot.
+- [ ] `check:prod` endurecido y monitor programado.
+- [ ] Backups/restore con RPO/RTO y drill local.
+- [ ] Deploy en Vercel con variables y release `v1.0.0`.
+
+## Bitácora
+| Fecha | Fase | Cambio | Commit | Evidencia |
+|---|---|---|---|---|
+| 2026-12-18 | F0 | Auditoría del prototipo y fundación documental | (esta iteración) | `docs/LEGACY_AUDIT.md`, requisitos, ADR, repo Git |
+| 2026-12-18 | F1 | Scaffold Next.js, migración `0001_powergym_schema.sql`, RLS local y corte vertical (auth, Dashboard, Miembros, Planes, Coaches) | (esta iteración) | Local: 15 tests, 6 E2E, verify ✅, RLS PG17 ✅, bundle 760/217 KB; CI/CodeQL y Supabase pendientes |

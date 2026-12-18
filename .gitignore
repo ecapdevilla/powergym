@@ -1,0 +1,33 @@
+# Legacy HTML prototype (referencia local, no se publica)
+legacy/
+
+# Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/*.tsbuildinfo
+
+# Variables de entorno (nunca commitear secretos)
+.env
+.env.*
+web/.env
+web/.env.*
+!web/.env.local.example
+
+# Vercel
+.vercel/
+web/.vercel/
+
+# Pruebas y artefactos
+web/test-results/
+web/playwright-report/
+web/playwright/.cache/
+web/artifacts/
+web/coverage/
+
+# Respaldos y sistema
+backups/
+*.log
+.DS_Store
+Thumbs.db
