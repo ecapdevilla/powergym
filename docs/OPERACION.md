@@ -3,7 +3,7 @@
 Runbook para desplegar, verificar, monitorear y revertir PowerGym.
 
 ## Arquitectura operativa
-- **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel.
+- **App:** `web/` — Next.js 16 (App Router) + React 19 + TypeScript, desplegada en Vercel: https://powergym-beige.vercel.app (proyecto `powergym`, root directory `web`).
 - **Datos/Auth:** Supabase (PostgreSQL 17 + Auth + RLS), esquema dedicado `powergym`.
 - **Monitoreo:** `/api/health` + workflow `Monitor de producción` cada 30 min.
 - **Costo:** plan gratuito de Vercel/Supabase; revisar límites antes de escalar.

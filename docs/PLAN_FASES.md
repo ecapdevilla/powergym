@@ -16,7 +16,7 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 - [x] Requisitos funcionales/no funcionales en `docs/REQUISITOS.md`; ADR-001..005 en `docs/ADRS.md`.
 - [x] Repositorio Git inicializado con `main`, `.gitignore`, `AGENTS.md`, `README.md`, `SECURITY.md`.
 - [x] Migración `0001_powergym_schema.sql` creada y probada en PostgreSQL 17 local con `rls_isolation.sql` (RLS por rol, RPC `registrar_venta` atómica, stock y descuento).
-- [ ] Repositorio remoto en GitHub y proyecto en Vercel.
+- [x] Repositorio remoto en GitHub (`ecapdevilla/powergym`) y proyecto en Vercel (`powergym`, https://powergym-beige.vercel.app) con root directory `web`.
 - [ ] Migración `0001` aplicada en Supabase (esquema `powergym`) y expuesta en PostgREST (acción manual en Dashboard).
 
 ## F1 — Núcleo full-stack

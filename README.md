@@ -6,7 +6,7 @@ Aplicación web full-stack para administrar un gimnasio: miembros, planes, asist
 
 ## Estado
 - **Iteración 1 en curso:** fundación del proyecto, esquema `powergym` con RLS, auth real y primeras vistas (Dashboard, Miembros, Planes, Coaches).
-- Producción: pendiente de aplicar migraciones en Supabase y desplegar en Vercel.
+- Repositorio: https://github.com/ecapdevilla/powergym · Producción: https://powergym-beige.vercel.app (pendiente aplicar la migración `0001` en Supabase y crear el primer perfil admin para que el login tenga datos).
 
 ## Stack
 - **Frontend/SSR:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS.

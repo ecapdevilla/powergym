@@ -2,6 +2,7 @@
 
 ## Estado
 - Proyecto `app-Gym` reconstruido como full-stack en `web/` (Next.js 16 + React 19 + TypeScript + Supabase).
+- Repo GitHub `ecapdevilla/powergym` y proyecto Vercel `powergym` (https://powergym-beige.vercel.app, root directory `web`) conectados; health y CSP verificados en producción.
 - Repo Git local inicializado en `main`; prototipo original en `legacy/` (ignorado por Git; copia de seguridad en temp local).
 - Esquema `powergym` definido en `web/supabase/migrations/0001_powergym_schema.sql` y probado en PostgreSQL 17 local con `rls_isolation.sql`.
 - Implementado en F1: login/logout con Supabase Auth, rechazo de perfiles inexistentes/inactivos, shell con navegación, Dashboard, CRUD de Miembros, Planes y Coaches (RLS y validación), modal accesible reutilizable, CSP con nonce y cabeceras estrictas.

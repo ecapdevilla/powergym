@@ -3,7 +3,7 @@
 // Los tests mockean Supabase en el navegador: no escriben datos reales.
 import { spawnSync } from "node:child_process";
 
-const baseUrl = (process.env.PROD_URL || "https://powergym.vercel.app").replace(/\/$/, "");
+const baseUrl = (process.env.PROD_URL || "https://powergym-beige.vercel.app").replace(/\/$/, "");
 console.log(`Ejecutando E2E contra producción: ${baseUrl} (backend simulado, sin escrituras reales)`);
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
 const result = spawnSync(npx, ["playwright", "test"], {

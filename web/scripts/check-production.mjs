@@ -4,7 +4,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const DEFAULT_BASE_URL = "https://powergym.vercel.app";
+export const DEFAULT_BASE_URL = "https://powergym-beige.vercel.app";
 const timeoutMs = Number(process.env.CHECK_TIMEOUT_MS || 15000);
 const attempts = Math.max(1, Number(process.env.CHECK_ATTEMPTS || 3));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
