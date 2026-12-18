@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
   Users,
@@ -12,6 +13,7 @@ import {
   ShoppingCart,
   Wallet,
   Bell,
+  Settings,
   LogOut,
 } from "lucide-react";
 import type { Perfil, ToastMsg } from "@/lib/types";
@@ -24,7 +26,7 @@ import { MiembrosView } from "./views/MiembrosView";
 import { PlanesView } from "./views/PlanesView";
 import { CoachesView } from "./views/CoachesView";
 
-export type ViewId = "dashboard" | "miembros" | "planes" | "coaches" | "asistencia" | "rutinas" | "inventario" | "ventas" | "finanzas" | "recordatorios";
+export type ViewId = "dashboard" | "miembros" | "planes" | "coaches" | "asistencia" | "rutinas" | "inventario" | "ventas" | "finanzas" | "recordatorios" | "config";
 
 const VIEW_META: Record<ViewId, { title: string; sub: string }> = {
   dashboard: { title: "Dashboard", sub: "Resumen del gimnasio" },
@@ -37,7 +39,17 @@ const VIEW_META: Record<ViewId, { title: string; sub: string }> = {
   ventas: { title: "Ventas", sub: "Punto de venta" },
   finanzas: { title: "Finanzas", sub: "Ingresos, gastos y utilidad" },
   recordatorios: { title: "Recordatorios", sub: "Mensajes y seguimiento" },
+  config: { title: "Configuración", sub: "Gimnasio, usuarios y perfiles" },
 };
+
+const loadingModule = () => <div className="card empty">Cargando módulo...</div>;
+const AsistenciaView = dynamic(() => import("./views/AsistenciaView").then((m) => m.AsistenciaView), { loading: loadingModule });
+const RutinasView = dynamic(() => import("./views/RutinasView").then((m) => m.RutinasView), { loading: loadingModule });
+const InventarioView = dynamic(() => import("./views/InventarioView").then((m) => m.InventarioView), { loading: loadingModule });
+const VentasView = dynamic(() => import("./views/VentasView").then((m) => m.VentasView), { loading: loadingModule });
+const FinanzasView = dynamic(() => import("./views/FinanzasView").then((m) => m.FinanzasView), { loading: loadingModule });
+const RecordatoriosView = dynamic(() => import("./views/RecordatoriosView").then((m) => m.RecordatoriosView), { loading: loadingModule });
+const ConfiguracionView = dynamic(() => import("./views/ConfiguracionView").then((m) => m.ConfiguracionView), { loading: loadingModule });
 
 const STAFF_NAV: { id: ViewId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -50,6 +62,7 @@ const STAFF_NAV: { id: ViewId; label: string; icon: typeof LayoutDashboard }[] =
   { id: "ventas", label: "Ventas", icon: ShoppingCart },
   { id: "finanzas", label: "Finanzas", icon: Wallet },
   { id: "recordatorios", label: "Recordatorios", icon: Bell },
+  { id: "config", label: "Configuración", icon: Settings },
 ];
 
 export default function AppShell() {
@@ -133,9 +146,10 @@ export default function AppShell() {
   }
 
   const isStaff = perfil.rol === "admin" || perfil.rol === "coach";
-  const nav = isStaff ? STAFF_NAV : [
-    { id: "dashboard" as ViewId, label: "Mi resumen", icon: LayoutDashboard },
-  ];
+  const isAdmin = perfil.rol === "admin";
+  const nav = isStaff
+    ? STAFF_NAV.filter((item) => item.id !== "config" || isAdmin)
+    : [{ id: "dashboard" as ViewId, label: "Mi resumen", icon: LayoutDashboard }];
   const meta = VIEW_META[view];
 
   function renderView() {
@@ -168,16 +182,27 @@ export default function AppShell() {
         return <PlanesView perfil={perfil} onToast={toast} />;
       case "coaches":
         return <CoachesView perfil={perfil} onToast={toast} />;
+      case "asistencia":
+        return <AsistenciaView perfil={perfil} onToast={toast} />;
+      case "rutinas":
+        return <RutinasView perfil={perfil} onToast={toast} />;
+      case "inventario":
+        return <InventarioView perfil={perfil} onToast={toast} />;
+      case "ventas":
+        return <VentasView perfil={perfil} onToast={toast} />;
+      case "finanzas":
+        return <FinanzasView perfil={perfil} onToast={toast} />;
+      case "recordatorios":
+        return <RecordatoriosView perfil={perfil} onToast={toast} />;
+      case "config":
+        return <ConfiguracionView perfil={perfil} onToast={toast} />;
       default: {
         const CurrentIcon = STAFF_NAV.find((n) => n.id === view)?.icon ?? Package;
         return (
           <div className="view">
             <div className="card empty">
               <CurrentIcon />
-              <p>
-                <strong>{meta.title}</strong> estará disponible en la siguiente iteración (F2).
-              </p>
-              <p>El esquema de base de datos y la RLS para este módulo ya están definidos.</p>
+              <p><strong>{meta.title}</strong></p>
             </div>
           </div>
         );

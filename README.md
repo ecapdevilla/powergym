@@ -5,7 +5,7 @@ Aplicación web full-stack para administrar un gimnasio: miembros, planes, asist
 > El prototipo original en HTML/JS/localStorage se conserva en `legacy/` (ignorado por Git) solo como referencia local; no se publica ni contiene credenciales reales.
 
 ## Estado
-- **Iteración 1 en curso:** fundación del proyecto, esquema `powergym` con RLS, auth real y primeras vistas (Dashboard, Miembros, Planes, Coaches).
+- **Fases F0–F2 completadas:** fundación, esquema `powergym` con RLS, auth real, Dashboard, Miembros, Planes, Coaches, Asistencia, Rutinas, Inventario, Ventas POS, Finanzas, Recordatorios y Configuración/usuarios. F3 en curso (backups/restore y release).
 - Repositorio: https://github.com/ecapdevilla/powergym · Producción: https://powergym-beige.vercel.app (Supabase `powergym` aplicado y expuesto; cuenta demo `demo@barberiaelcorte.com` con perfil admin y datos de ejemplo; acceso con su contraseña actual).
 
 ## Stack

@@ -11,13 +11,13 @@ Documento vivo iniciado el 2026-12-18. Cada requisito tiene criterio de aceptaci
 | RF-04 | Miembros | Listar, buscar, crear, editar y eliminar miembros con plan, coach, contacto y estado | `MiembrosView.tsx`, `MiembroModal.tsx`, tabla `miembros` | En curso |
 | RF-05 | Planes | CRUD de planes con precio, duración y características | `PlanesView.tsx`, `PlanModal.tsx`, tabla `planes` | En curso |
 | RF-06 | Coaches | CRUD de coaches con especialidad, experiencia y horario | `CoachesView.tsx`, `CoachModal.tsx`, tabla `coaches` | En curso |
-| RF-07 | Asistencia | Registrar entrada/salida de miembros, listar asistencias del día e historial | `AsistenciaView.tsx`, tabla `asistencias` | Pendiente |
-| RF-08 | Rutinas | CRUD de rutinas con ejercicios y asignación a un miembro | `RutinasView.tsx`, tabla `rutinas` | Pendiente |
-| RF-09 | Inventario | CRUD de productos con precio, costo, stock, stock mínimo y alerta | `InventarioView.tsx`, tabla `productos` | Pendiente |
-| RF-10 | Ventas POS | Carrito de productos, miembro opcional, método de pago, descuento, total y descuento atómico de stock vía RPC | `VentasView.tsx`, RPC `registrar_venta`, tablas `ventas`/`venta_items` | Pendiente |
-| RF-11 | Pagos y finanzas | Registrar pagos de membresía y gastos; resumen de ingresos, gastos y utilidad por periodo | `FinanzasView.tsx`, tablas `pagos`/`gastos` | Pendiente |
-| RF-12 | Recordatorios | CRUD de recordatorios con plantilla de mensaje, estado y enlace WhatsApp | `RecordatoriosView.tsx`, tabla `recordatorios` | Pendiente |
-| RF-13 | Configuración y usuarios | Editar datos del gimnasio; `admin` crea usuarios de Auth + perfil vía API route con service role solo en servidor | `ConfiguracionView.tsx`, `/api/admin/create-user`, tabla `configuracion` | Pendiente |
+| RF-07 | Asistencia | Registrar entrada/salida de miembros, listar asistencias del día e historial | `AsistenciaView.tsx`, tabla `asistencias`; E2E panel F2 | ✅ |
+| RF-08 | Rutinas | CRUD de rutinas con ejercicios y asignación a un miembro | `RutinasView.tsx`, tabla `rutinas`; E2E panel F2 | ✅ |
+| RF-09 | Inventario | CRUD de productos con precio, costo, stock, stock mínimo y alerta | `InventarioView.tsx`, tabla `productos`; E2E panel F2 | ✅ |
+| RF-10 | Ventas POS | Carrito de productos, miembro opcional, método de pago, descuento, total y descuento atómico de stock vía RPC | `VentasView.tsx`, RPC `registrar_venta`, tablas `ventas`/`venta_items`; E2E panel F2 (venta simulada) | ✅ |
+| RF-11 | Pagos y finanzas | Registrar pagos de membresía y gastos; resumen de ingresos, gastos y utilidad por periodo | `FinanzasView.tsx`, tablas `pagos`/`gastos`; E2E panel F2 | ✅ |
+| RF-12 | Recordatorios | CRUD de recordatorios con plantilla de mensaje, estado y enlace WhatsApp | `RecordatoriosView.tsx`, tabla `recordatorios`; E2E panel F2 | ✅ |
+| RF-13 | Configuración y usuarios | Editar datos del gimnasio; `admin` crea usuarios de Auth + perfil vía API route con service role solo en servidor | `ConfiguracionView.tsx`, `/api/admin/create-user`, tabla `configuracion`; E2E panel F2 | ✅ |
 | RF-14 | Respaldo y exportación | Exportar datos del gimnasio a JSON/CSV y respaldo lógico completo con restore verificado | Scripts `backup`/`restore`, `docs/BACKUPS_Y_RECUPERACION.md` | Pendiente |
 
 ## Requisitos no funcionales (RNF)

@@ -102,14 +102,61 @@ function makeState() {
         coach: { id: COACH_ID, nombre: "Carlos", apellido: "Rodríguez" },
       },
     ],
-    asistencias: [{ id: "a1", fecha: today }],
-    ventas: [{ id: "v1", total: 50000, fecha: `${month}-10T12:00:00.000Z` }],
-    pagos: [{ id: "p1", monto: 80000, fecha: `${month}-05T12:00:00.000Z` }],
-    gastos: [{ id: "g1", monto: 20000, fecha: `${month}-03` }],
-    productos: [
-      { id: "prod1", nombre: "Agua 500ml", stock: 5, stock_minimo: 10, activo: true },
-      { id: "prod2", nombre: "Proteína Whey", stock: 15, stock_minimo: 5, activo: true },
+    asistencias: [
+      { id: "a1", miembro_id: MEMBER_ID, fecha: today, hora_entrada: `${today}T08:00:00.000Z`, hora_salida: null, notas: "", miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García" } },
     ],
+    ventas: [
+      {
+        id: "v1",
+        fecha: `${month}-10T12:00:00.000Z`,
+        miembro_id: MEMBER_ID,
+        cliente_nombre: "",
+        metodo_pago: "efectivo",
+        subtotal: 50000,
+        descuento: 0,
+        total: 50000,
+        notas: "",
+        venta_items: [{ producto_id: "prod1", nombre_producto: "Agua 500ml", cantidad: 1, precio_unitario: 5000, subtotal: 5000 }],
+        miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García" },
+      },
+    ],
+    pagos: [
+      { id: "p1", miembro_id: MEMBER_ID, monto: 80000, metodo_pago: "efectivo", fecha: `${month}-05T12:00:00.000Z`, notas: "", miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García" } },
+    ],
+    gastos: [{ id: "g1", fecha: `${month}-03`, categoria: "Mantenimiento", descripcion: "Revisión de equipos", monto: 20000, notas: "" }],
+    productos: [
+      { id: "prod1", nombre: "Agua 500ml", categoria: "Bebidas", sku: "AGUA", precio_venta: 5000, costo: 2000, stock: 5, stock_minimo: 10, proveedor: "Local", activo: true },
+      { id: "prod2", nombre: "Proteína Whey", categoria: "Suplementos", sku: "WHEY", precio_venta: 120000, costo: 80000, stock: 15, stock_minimo: 5, proveedor: "Sport", activo: true },
+    ],
+    rutinas: [
+      {
+        id: "r1",
+        nombre: "Rutina Fuerza",
+        descripcion: "Full body",
+        tipo: "fuerza",
+        dificultad: "principiante",
+        duracion_min: 45,
+        ejercicios: [{ nombre: "Sentadilla", series: 4, repeticiones: "10", descanso: "90s" }],
+        asignada_a: MEMBER_ID,
+        coach_id: COACH_ID,
+        activo: true,
+        miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García" },
+      },
+    ],
+    recordatorios: [
+      {
+        id: "rec1",
+        miembro_id: MEMBER_ID,
+        tipo: "pago",
+        mensaje: "Renovar plan mensual",
+        estado: "pendiente",
+        programado_para: null,
+        enviado_en: null,
+        creado_en: new Date().toISOString(),
+        miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García", telefono: "3001112233" },
+      },
+    ],
+    configuracion: { id: 1, nombre_gimnasio: "PowerGym", direccion: "Calle 1", telefono: "3000000000", email: "info@powergym.test", horario: "L-V 6-22" },
   };
 }
 
@@ -154,7 +201,38 @@ async function mockSupabase(page: Page) {
     const rows: Record<string, unknown>[] =
       table === "perfiles"
         ? [state.perfil]
-        : (state as unknown as Record<string, Record<string, unknown>[]>)[table] || [];
+        : table === "configuracion"
+          ? [state.configuracion]
+          : (state as unknown as Record<string, Record<string, unknown>[]>)[table] || [];
+
+    if (rest.startsWith("rpc/")) {
+      if (rest === "rpc/registrar_venta" && method === "POST") {
+        const payload = req.postDataJSON() as { p_items?: { producto_id: string; cantidad: number }[]; p_metodo_pago?: string; p_descuento?: number };
+        for (const it of payload.p_items || []) {
+          const prod = state.productos.find((p) => p.id === it.producto_id);
+          if (prod) prod.stock = Math.max(0, Number(prod.stock) - it.cantidad);
+        }
+        const total = (payload.p_items || []).reduce((acc, it) => {
+          const prod = state.productos.find((p) => p.id === it.producto_id);
+          return acc + Number(prod?.precio_venta || 0) * it.cantidad;
+        }, 0) - Number(payload.p_descuento || 0);
+        state.ventas.unshift({
+          id: "v-pos-001",
+          fecha: new Date().toISOString(),
+          miembro_id: MEMBER_ID,
+          cliente_nombre: "",
+          metodo_pago: payload.p_metodo_pago || "efectivo",
+          subtotal: total + Number(payload.p_descuento || 0),
+          descuento: Number(payload.p_descuento || 0),
+          total,
+          notas: "",
+          venta_items: [],
+          miembro: { id: MEMBER_ID, nombre: "Ana", apellido: "García" },
+        });
+        return fulfill(route, "v-pos-001");
+      }
+      return fulfill(route, null);
+    }
 
     if (method === "HEAD") {
       return route.fulfill({ status: 200, headers: { ...corsHeaders(), "content-range": `0-${Math.max(0, rows.length - 1)}/${rows.length}` }, body: "" });
@@ -172,8 +250,8 @@ async function mockSupabase(page: Page) {
 
     let filtered = rows;
     const idEq = url.searchParams.get("id")?.replace(/^eq\./, "");
-    if (idEq) filtered = filtered.filter((r) => r.id === idEq);
-    if (single(route) || table === "perfiles") return fulfill(route, filtered[0] ?? null);
+    if (idEq) filtered = filtered.filter((r) => String(r.id) === idEq);
+    if (single(route)) return fulfill(route, filtered[0] ?? null);
     return fulfill(route, filtered);
   });
 }
@@ -243,5 +321,50 @@ test.describe("Panel autenticado (Supabase simulado)", () => {
     await expect(modal).toHaveCount(0);
     const focusedText = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent ?? "");
     expect(focusedText).toMatch(/Nuevo miembro/i);
+  });
+
+  test("módulos F2: Asistencia, Rutinas, Inventario, Ventas POS, Finanzas, Recordatorios y Configuración con axe", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+    page.on("pageerror", (err) => errors.push(err.message));
+    await login(page);
+
+    await page.getByRole("button", { name: "Asistencia", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Registro de hoy/i })).toBeVisible();
+    await expect(page.getByText("En el gimnasio").first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Rutinas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Rutina Fuerza" })).toBeVisible();
+    await expect(page.getByText(/Sentadilla/)).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Inventario", exact: true }).click();
+    await expect(page.getByRole("columnheader", { name: "Producto" })).toBeVisible();
+    await expect(page.getByText("Agua 500ml").first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Ventas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Productos/i })).toBeVisible();
+    await page.getByRole("button", { name: /Agregar Agua 500ml al carrito/i }).click();
+    await page.getByRole("button", { name: /Cobrar/i }).click();
+    await expect(page.getByRole("status")).toContainText("Venta registrada");
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Finanzas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Pagos de membresía/i })).toBeVisible();
+    await expect(page.getByText("Revisión de equipos").first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Recordatorios", exact: true }).click();
+    await expect(page.getByText("Renovar plan mensual").first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole("button", { name: "Configuración", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Datos del gimnasio/i })).toBeVisible();
+    await expect(page.getByText("admin@powergym.test").first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    expect(errors).toEqual([]);
   });
 });

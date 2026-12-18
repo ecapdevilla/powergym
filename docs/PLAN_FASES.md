@@ -34,27 +34,30 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 - Bundle `/`: **760 KB raw / 217 KB gzip** (límite 850/240); `/privacidad` 461/139.
 - HTML SSR: 0 atributos `style` inline; CSP `script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self'`; cabeceras COOP/CORP/X-Permitted/HSTS.
 
-## F2 — Operación del gimnasio
-- [ ] Rutinas con ejercicios y asignación a miembros.
-- [ ] Inventario con stock mínimo y ajustes.
-- [ ] Ventas POS con RPC atómica `registrar_venta` y recibo.
-- [ ] Pagos de membresía y Finanzas (ingresos, gastos, utilidad, gráficos).
-- [ ] Recordatorios con plantillas y enlaces WhatsApp.
-- [ ] Configuración del gimnasio y gestión de usuarios (API admin con service role).
+## F2 — Operación del gimnasio — Completada (2026-12-18)
+- [x] Asistencia: registro de entrada/salida, listado del día y conteo de presentes (`AsistenciaView.tsx`).
+- [x] Rutinas con ejercicios (`nombre | series | repeticiones | descanso`), tipo, dificultad, coach y asignación a miembros (`RutinasView.tsx`).
+- [x] Inventario con categoría, SKU, precio/costo, stock mínimo, alerta de stock bajo y CRUD admin (`InventarioView.tsx`).
+- [x] Ventas POS con carrito, miembro/cliente ocasional, método de pago, descuento, recibo detallado y RPC atómica `registrar_venta` (`VentasView.tsx`).
+- [x] Finanzas con pagos de membresía, gastos, filtro por periodo, ingresos/utilidad y CRUD (`FinanzasView.tsx`).
+- [x] Recordatorios con tipos, estados, enviado/programado, enlaces WhatsApp y marcado como enviado (`RecordatoriosView.tsx`).
+- [x] Configuración del gimnasio, listado de perfiles y creación de usuarios (`ConfiguracionView.tsx` + `/api/admin/create-user` con verificación JWT + rol admin y service role solo en servidor).
+- [x] Vistas F2 con carga diferida (`next/dynamic`), E2E de las 7 vistas con axe 0 violaciones y venta POS simulada (suite **7/7**); bundle `/` 772 KB raw / 221 KB gzip.
 
-## F3 — Endurecimiento y operación
-- [ ] RLS probada en PostgreSQL 17 (local/CI) para cada tabla y rol.
-- [ ] CSP estricta sin `'unsafe-inline'` en scripts ni estilos, 0 atributos `style`, HSTS y cabeceras.
-- [ ] Axe sin violaciones en login y vistas; teclado/foco en modales.
-- [ ] Presupuesto de rendimiento y lazy-loading de vistas/modales.
-- [ ] CI (lint, tipos, tests, build, audit, SBOM, E2E, job RLS) + CodeQL + Dependabot.
-- [ ] `check:prod` endurecido y monitor programado.
-- [ ] Backups/restore con RPO/RTO y drill local.
-- [ ] Deploy en Vercel con variables y release `v1.0.0`.
+## F3 — Endurecimiento y operación (en curso)
+- [x] RLS probada en PostgreSQL 17 (local/CI) para tablas y roles.
+- [x] CSP estricta sin `'unsafe-inline'` en scripts ni estilos, 0 atributos `style`, HSTS y cabeceras.
+- [x] Axe sin violaciones en login, vistas F1 y módulos F2; teclado/foco en modales.
+- [x] Presupuesto de rendimiento y lazy-loading de vistas F2 (`next/dynamic`).
+- [x] CI (lint, tipos, tests, build, audit, SBOM, E2E, job RLS) + CodeQL + Dependabot.
+- [x] `check:prod` endurecido y monitor programado.
+- [ ] Backups/restore con RPO/RTO y drill local (scripts pendientes).
+- [ ] Medición de rendimiento de campo y release `v1.0.0` formal con tag/Release.
 
 ## Bitácora
 | Fecha | Fase | Cambio | Commit | Evidencia |
 |---|---|---|---|---|
 | 2026-12-18 | F0 | Auditoría del prototipo y fundación documental | `34214b4` | `docs/LEGACY_AUDIT.md`, requisitos, ADR, repo Git `ecapdevilla/powergym` y proyecto Vercel `powergym` |
 | 2026-12-18 | F1 | Scaffold Next.js, migración `0001_powergym_schema.sql`, RLS local y corte vertical (auth, Dashboard, Miembros, Planes, Coaches) | `34214b4` + `e6c63d4` + `33c503d` | Local: 15 tests, 6 E2E, verify ✅, RLS PG17 ✅, bundle 760/217 KB; CI `50310916809` ✅ (quality + rls), CodeQL `50310916834` ✅ (0 alertas); deploy `e6c63d4` en https://powergym-beige.vercel.app con `check:prod` OK, `test:e2e:prod` 6/6 ✅ y monitor `50311262639` ✅ |
-| 2026-12-18 | F1 | Migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto; perfil demo admin + datos demo; login real verificado en producción | (docs en esta iteración) | SQL Editor `Success. No rows returned`; PostgREST `powergym` 200 con 19 paths; RLS real y login demo verificados; usuario QA temporal eliminado |
+| 2026-12-18 | F1 | Migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto; perfil demo admin + datos demo; login real verificado en producción | `42ac09e` | SQL Editor `Success. No rows returned`; PostgREST `powergym` 200 con 19 paths; RLS real y login demo verificados; usuario QA temporal eliminado |
+| 2026-12-18 | F2 | Asistencia, Rutinas, Inventario, Ventas POS (RPC atómica), Finanzas (pagos/gastos), Recordatorios y Configuración/usuarios (API admin) | (commit de esta iteración) | Local: 15 tests, **7 E2E** (axe 0 en 7 vistas F2 + venta POS simulada), verify ✅, bundle `/` 772/221 KB; CI/CodeQL y `test:e2e:prod` en cierre |

@@ -83,19 +83,6 @@ export type Asistencia = {
   miembro?: Pick<Miembro, "id" | "nombre" | "apellido"> | null;
 };
 
-export type Venta = {
-  id: string;
-  fecha: string;
-  miembro_id: string | null;
-  cliente_nombre: string;
-  metodo_pago: string;
-  subtotal: number;
-  descuento: number;
-  total: number;
-  notas: string;
-  creado_en?: string;
-};
-
 export type Pago = {
   id: string;
   miembro_id: string;
@@ -132,4 +119,70 @@ export type ToastMsg = {
   id: string;
   msg: string;
   type: "success" | "error" | "info";
+};
+
+export type RutinaEjercicio = {
+  nombre: string;
+  series: number;
+  repeticiones: string;
+  descanso: string;
+};
+
+export type Rutina = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  tipo: "fuerza" | "cardio" | "flexibilidad" | "mixta";
+  dificultad: "principiante" | "intermedio" | "avanzado";
+  duracion_min: number;
+  ejercicios: RutinaEjercicio[];
+  asignada_a: string | null;
+  coach_id: string | null;
+  activo: boolean;
+  miembro?: Pick<Miembro, "id" | "nombre" | "apellido"> | null;
+};
+
+export type VentaItem = {
+  id?: string;
+  producto_id: string;
+  nombre_producto: string;
+  cantidad: number;
+  precio_unitario: number;
+  subtotal: number;
+};
+
+export type Venta = {
+  id: string;
+  fecha: string;
+  miembro_id: string | null;
+  cliente_nombre: string;
+  metodo_pago: string;
+  subtotal: number;
+  descuento: number;
+  total: number;
+  notas: string;
+  creado_en?: string;
+  venta_items?: VentaItem[];
+  miembro?: Pick<Miembro, "id" | "nombre" | "apellido"> | null;
+};
+
+export type Recordatorio = {
+  id: string;
+  miembro_id: string | null;
+  tipo: "pago" | "inactividad" | "cumpleanos" | "promocion" | "manual";
+  mensaje: string;
+  estado: "pendiente" | "enviado" | "programado";
+  programado_para: string | null;
+  enviado_en: string | null;
+  creado_en?: string;
+  miembro?: Pick<Miembro, "id" | "nombre" | "apellido" | "telefono"> | null;
+};
+
+export type Configuracion = {
+  id: number;
+  nombre_gimnasio: string;
+  direccion: string;
+  telefono: string;
+  email: string;
+  horario: string;
 };
