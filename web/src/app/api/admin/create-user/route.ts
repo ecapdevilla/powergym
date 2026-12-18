@@ -1,21 +1,18 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp, validateCreateUserBody } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-const ROLES = new Set(["admin", "coach", "miembro"]);
-
-type Body = {
-  nombre?: unknown;
-  email?: unknown;
-  password?: unknown;
-  rol?: unknown;
-  telefono?: unknown;
-};
+const RATE_LIMIT = 20;
+const RATE_WINDOW_SEC = 60;
 
 /**
  * Crea un usuario de Supabase Auth y su perfil en `powergym.perfiles`.
  * Requiere JWT de un administrador activo; la service role solo vive en el servidor.
+ * Rate limit: 20 creaciones/minuto por IP+admin (Upstash REST si está configurado,
+ * fallback en memoria por instancia).
  */
 export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -47,38 +44,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Solo un administrador activo puede crear usuarios" }, { status: 403 });
   }
 
-  let body: Body;
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`admin-create-user:${ip}:${userData.user.id}`, {
+    limit: RATE_LIMIT,
+    windowSec: RATE_WINDOW_SEC,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Demasiadas solicitudes. Intenta de nuevo en un minuto." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec ?? RATE_WINDOW_SEC) } }
+    );
+  }
+
+  let body: unknown;
   try {
-    body = (await req.json()) as Body;
+    body = await req.json();
   } catch {
     return NextResponse.json({ error: "Cuerpo inválido" }, { status: 400 });
   }
-
-  const nombre = typeof body.nombre === "string" ? body.nombre.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const password = typeof body.password === "string" ? body.password : "";
-  const rol = typeof body.rol === "string" ? body.rol : "";
-  const telefono = typeof body.telefono === "string" ? body.telefono.trim() : "";
-
-  if (!nombre || nombre.length > 120) return NextResponse.json({ error: "Nombre inválido" }, { status: 400 });
-  const at = email.indexOf("@");
-  const dot = email.lastIndexOf(".");
-  const validEmail =
-    email.length > 0 &&
-    email.length <= 254 &&
-    at > 0 &&
-    at === email.lastIndexOf("@") &&
-    dot > at + 1 &&
-    dot < email.length - 1 &&
-    !/\s/.test(email);
-  if (!validEmail) {
-    return NextResponse.json({ error: "Correo inválido" }, { status: 400 });
-  }
-  if (password.length < 8 || password.length > 72) {
-    return NextResponse.json({ error: "La contraseña debe tener entre 8 y 72 caracteres" }, { status: 400 });
-  }
-  if (!ROLES.has(rol)) return NextResponse.json({ error: "Rol inválido" }, { status: 400 });
-  if (telefono.length > 40) return NextResponse.json({ error: "Teléfono inválido" }, { status: 400 });
+  const parsed = validateCreateUserBody(body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const { nombre, email, password, rol, telefono } = parsed.data;
 
   const { data: created, error: createError } = await service.auth.admin.createUser({
     email,
@@ -87,8 +73,11 @@ export async function POST(req: Request) {
     user_metadata: { nombre },
   });
   if (createError || !created.user) {
-    const msg = createError?.message.toLowerCase().includes("already") ? "El correo ya está registrado" : "No se pudo crear el usuario";
-    return NextResponse.json({ error: msg }, { status: msg.includes("registrado") ? 409 : 400 });
+    const exists = createError?.message.toLowerCase().includes("already");
+    return NextResponse.json(
+      { error: exists ? "El correo ya está registrado" : "No se pudo crear el usuario" },
+      { status: exists ? 409 : 400 }
+    );
   }
 
   const { error: insertError } = await service.from("perfiles").insert({

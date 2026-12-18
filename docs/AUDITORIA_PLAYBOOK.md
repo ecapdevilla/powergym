@@ -59,11 +59,11 @@ Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, prue
 | D2 | Diseño y arquitectura | 4 | ADR-001..005, Next.js 16 + Supabase `powergym`, vistas modulares y `next/dynamic` |
 | D3 | Código y control de versiones | 3 | TypeScript estricto, ESLint, repo limpio; sin revisión por pares (proyecto unipersonal) |
 | D4 | Pruebas y verificación | 4 | 15 Vitest + 7 E2E Playwright/axe + job `rls` PostgreSQL 17 + smoke real de 7 vistas F2; brecha: E2E en proyecto Supabase de pruebas separado |
-| D5 | CI/CD, releases y entornos | 3 | CI quality+rls, CodeQL, Vercel auto-deploy, release `v1.0.0`; without rollback drill formal en Vercel |
-| D6 | Errores y resiliencia | 3 | RPC atómica, restricciones/stock, validación; sin rate limit específico en API admin |
+| D5 | CI/CD, releases y entornos | 4 | CI quality+rls, CodeQL, Vercel auto-deploy, releases `v1.0.0` y `v1.1.0`, rollback drill formal `c5760c3` ↔ `50b80fa` con `check:prod` OK |
+| D6 | Errores y resiliencia | 4 | RPC atómica, restricciones/stock, validación, rate limit 20/min en API admin (429 + `Retry-After`, Upstash opcional con fallback memoria); sin pruebas de carga formales |
 | D7 | Observabilidad y operación | 3 | `/api/health`, monitor 30 min, `check:prod`, runbook; sin APM/RUM de terceros (decisión de privacidad) |
 | D8 | Datos, migraciones y calidad | 4 | Migración `0001` aplicada/verificada, RLS por rol, drill de restore 13 tablas/19 filas |
-| D9 | Integraciones y contratos | 3 | Supabase Auth/PostgREST/RPC, API admin validada; sin contrato OpenAPI formal |
+| D9 | Integraciones y contratos | 4 | Supabase Auth/PostgREST/RPC, contrato **OpenAPI 3.1** (`docs/openapi.yaml`) para health y API admin con pruebas runtime/estructura, API admin verificada 401/201 |
 | D10 | Seguridad, privacidad y cumplimiento | 4 | CSP estricta con nonce, 0 estilos inline, headers COOP/CORP/HSTS, RLS, API admin 401/201, CodeQL 0 alertas; brecha: pentest externo |
 | D11 | UX y accesibilidad | 4 | 0 violaciones axe en login, 10 vistas y modales; foco atrapado/Escape/restauración; brecha: revisión manual con usuarios |
 | D12 | Rendimiento, escalabilidad y FinOps | 4 | Presupuesto CI 772/221 KB, lazy-loading, LCP 940–1360 ms, CLS ≤0,0045; sin pruebas de carga formales |
@@ -71,7 +71,7 @@ Llevar el proyecto a **≥ 50/60 (Avanzado)** con foco en seguridad, datos, prue
 | D14 | Documentación, contexto y agentes IA | 3 | README, AGENTS, ADR, requisitos, operación, seguridad, privacidad, backups, release, handoffs y changelog |
 | D15 | Mantenimiento y ciclo de vida | 4 | Release `v1.0.0`, Dependabot semanal, política de parches y revisión trimestral 2027-03-18; brecha: SLA formal |
 
-**Total final: 54 / 60 = 90,0 % — Avanzado.**
+**Total final (v1.1.0): 57 / 60 = 95,0 % — Avanzado.**
 
 ### Cierre y trazabilidad de release
 - **CI/CodeQL finales:** CI `50321494737` ✅ (quality + job `rls` PostgreSQL 17), CodeQL `50321494127` ✅ **0 alertas** sobre `c5760c3` (se corrigieron avisos `js/polynomial-redos` en la validación de email de la API admin y `js/insecure-temporary-file` / `js/file-access-to-http` en los scripts de backup/restore).

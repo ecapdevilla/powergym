@@ -55,6 +55,13 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 - [x] Rendimiento de campo medido en producción: login LCP 1048 ms/CLS 0, privacidad LCP 940 ms/CLS 0, Dashboard autenticado LCP 1360 ms/CLS 0,0045.
 - [x] API admin verificada en vivo: 401 sin token, 201 con admin + perfil `coach` y limpieza del usuario QA.
 
+## F5 — Endurecimiento post-release v1.1.0 — Completada (2026-12-18)
+- [x] Rate limit en `/api/admin/create-user` (20/min IP+admin, 429 + `Retry-After`, Upstash REST opcional con fallback memoria) y validación extraída a `lib/validation.ts`.
+- [x] Contrato OpenAPI 3.1 (`docs/openapi.yaml`) y 10 tests nuevos (25 Vitest): validación, rate limit, contrato y health runtime.
+- [x] Rollback drill formal en Vercel (`c5760c3` → `50b80fa`) con health y `check:prod` en ambos estados.
+- [x] Dependabot: axe-core 4.14.1 aplicado; PRs de actualizaciones mayores cerrados con nota; 0 PRs abiertos.
+- [x] Scorecard actualizado a **57/60 = 95,0 % (Avanzado)**.
+
 ## F4 — Release y auditoría — Completada (2026-12-18)
 - [x] Versión `1.0.0` en `web/package.json` y `package-lock.json`.
 - [x] Release notes en `CHANGELOG.md`, scorecard final en `docs/AUDITORIA_PLAYBOOK.md` (**54/60 = 90,0 %, Avanzado**) y handoff `docs/handoffs/2026-12-18-release-v1.0.0.md`.
@@ -69,4 +76,5 @@ Basado en el Playbook de Desarrollo de Alto Nivel v2. Fecha de inicio de la reco
 | 2026-12-18 | F1 | Migración `0001` aplicada en Supabase compartido y esquema `powergym` expuesto; perfil demo admin + datos demo; login real verificado en producción | `42ac09e` | SQL Editor `Success. No rows returned`; PostgREST `powergym` 200 con 19 paths; RLS real y login demo verificados; usuario QA temporal eliminado |
 | 2026-12-18 | F2 | Asistencia, Rutinas, Inventario, Ventas POS (RPC atómica), Finanzas (pagos/gastos), Recordatorios y Configuración/usuarios (API admin) | `2d64ae4` + `41077be` | Local: 15 tests, **7 E2E** (axe 0 en 7 vistas F2 + venta POS simulada), verify ✅, bundle `/` 772/221 KB; CI `50318947077` ✅ (quality + rls), CodeQL `50318947071` ✅ (0 alertas, tras corregir ReDoS en validación de email); deploy `41077be` con `check:prod` OK, `test:e2e:prod` 7/7 ✅ y smoke real de las 7 vistas F2 con la cuenta demo sin errores |
 | 2026-12-18 | F3 | Backups/restore con checksum y guard local, drill PostgreSQL 17, rendimiento de campo y prueba de API admin en producción | `24a6e22` + `c5760c3` | Backup 13 tablas/19 filas/checksum `7d82421c55b2…`; restore local 13/19 + RLS OK; LCP 940–1360 ms, CLS ≤0,0045; API admin 401/201/limpieza OK; CI `50321494737` ✅, CodeQL `50321494127` ✅ 0 alertas (corregidos avisos `js/insecure-temporary-file` y `js/file-access-to-http` en scripts) |
-| 2026-12-18 | F4 | Release `v1.0.0`, tag anotado, GitHub Release, monitor y scorecard final 54/60 (90,0 %) | tag `v1.0.0` | `verify` ✅, 15 tests, 7/7 E2E, CI/CodeQL en verde, `check:prod` y `test:e2e:prod` 7/7 ✅, scorecard 54/60 (90,0 %, Avanzado) |
+| 2026-12-18 | F4 | Release `v1.0.0`, tag anotado, GitHub Release, monitor y scorecard final 54/60 (90,0 %) | tag `v1.0.0` | `verify` ✅, 15 tests, 7/7 E2E, CI/CodeQL en verde, `check:prod` y `test:e2e:prod` 7/7 ✅, scorecard final inicial 54/60 (90,0 %, Avanzado) |
+| 2026-12-18 | F5 | Post-release: rate limit API admin + validación, OpenAPI 3.1, 25 tests, rollback drill Vercel, axe-core 4.14.1, PRs Dependabot cerrados, release v1.1.0 | tag `v1.1.0` | Local: verify ✅ 25 tests, 7 E2E; rollback `c5760c3` ↔ `50b80fa` OK con `check:prod`; CI/CodeQL/monitor en cierre; scorecard **57/60 (95,0 %)** |

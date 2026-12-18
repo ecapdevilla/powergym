@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de PowerGym se documentan en este archivo. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-18 — Endurecimiento post-release: rate limit, OpenAPI y rollback drill
+
+### Añadido
+- **Rate limit en `/api/admin/create-user`:** 20 solicitudes/minuto por IP+admin con `Retry-After: 60` y respuesta 429; backend Upstash Redis REST opcional (`UPSTASH_REDIS_REST_*`/`KV_REST_API_*`) con fallback en memoria por instancia.
+- **Contrato OpenAPI 3.1** (`docs/openapi.yaml`) para `/api/health` y `/api/admin/create-user` con esquemas, códigos 201/400/401/403/409/429/500 y seguridad bearer; **10 tests nuevos** (validación de payload/email, rate limit con ventana y fallback, contrato OpenAPI + health runtime) → **25 tests Vitest** + 7 E2E.
+- **Validación extraída** a `web/src/lib/validation.ts` (email lineal, payload de creación de usuario, IP de cliente) reutilizada por la API route.
+- **Rollback drill formal en Vercel:** promoción del deployment anterior (`c5760c3`, `dpl_GhMLmHi6nMtpBQGG9BkNsD6RTwPa`), health y `check:prod` OK; re-promoción del release `50b80fa` (`dpl_DBBSioAddTiEJ9eCddHrKRhSEWsh`), health `50b80fa` y `check:prod` OK.
+- **Dependabot:** aplicado `@axe-core/playwright` 4.14.1; cerrados los PRs de actualizaciones mayores (TypeScript 7, ESLint 10, jest-dom 8, jsdom 31) pospuestas para ventana planificada; 0 PRs abiertos.
+
+### Cambios
+- **Scorecard Playbook v2:** **57/60 = 95,0 % (Avanzado)** (D5, D6 y D9 suben a 4 con rollback drill, rate limit y contrato OpenAPI).
+
 ## [1.0.0] - 2026-12-18 — Release inicial full-stack
 
 Primer release gestionado de PowerGym tras migrar el prototipo local a una aplicación full-stack con Next.js + Supabase y aplicar el Playbook v2 (F0–F4).

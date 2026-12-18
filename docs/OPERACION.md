@@ -17,12 +17,13 @@ Runbook para desplegar, verificar, monitorear y revertir PowerGym.
 | `NEXT_PUBLIC_APP_URL` | Cliente/servidor | URL pública de la app |
 | `NEXT_PUBLIC_APP_NAME` | Cliente | Nombre visible (PowerGym) |
 | `CHECK_TIMEOUT_MS` / `CHECK_ATTEMPTS` | Servidor/CI | Ajustes de `check:prod` |
+| `UPSTASH_REDIS_REST_URL`/`TOKEN` o `KV_REST_API_URL`/`TOKEN` | Opcional servidor | Rate limit compartido de `/api/admin/create-user` (si faltan o fallan usa memoria por instancia; configurar en Vercel para multi-instancia) |
 
 `.env.local` está ignorado por Git; en Vercel se configuran en Production y Preview.
 
 ## Migraciones Supabase
 1. Revisar el SQL en `web/supabase/migrations/`.
-2. Hacer backup lógico (`cd web && npm run backup` cuando exista script) y backup de Supabase.
+2. Hacer backup lógico (`cd web && npm run backup`) y backup de Supabase; para restore usar `scripts/restore-supabase.mjs` (dry-run por defecto).
 3. Aplicar en Supabase SQL Editor o `psql` con `ON_ERROR_STOP=1`; para el esquema nuevo, añadir `powergym` a los esquemas expuestos por PostgREST en Dashboard → API Settings.
 4. Verificar con `npm run check:prod` y login de prueba.
 
@@ -38,7 +39,7 @@ Verificación: `npm run verify` y `npm run test:e2e` (sin Chromium local: `PW_CH
 ## Despliegue y rollback
 - **Despliegue:** push a `main` o `vercel deploy --prod` en el proyecto de Vercel.
 - **Verificación post-despliegue:** `cd web && npm run check:prod` (disponibilidad, health, CSP estricta, 0 estilos inline y cabeceras) y `npm run test:e2e:prod` si aplica.
-- **Rollback de código:** `git revert <sha>` + push, o Vercel → Deployments → Promote/Rollback.
+- **Rollback de código:** `git revert <sha>` + push, o Vercel → Deployments → Promote/Rollback. **Rollback ensayado (2026-12-18):** promoción del deployment `c5760c3` (`dpl_GhMLmHi6nMtpBQGG9BkNsD6RTwPa`) con health/`check:prod` OK y re-promoción del release `50b80fa` (`dpl_DBBSioAddTiEJ9eCddHrKRhSEWsh`) con health/`check:prod` OK.
 - **Rollback de datos:** restaurar backup solo con aprobación humana; detalle en `docs/BACKUPS_Y_RECUPERACION.md`.
 
 ## Incidentes frecuentes
